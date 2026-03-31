@@ -1,0 +1,39 @@
+name: InfoByte Serverless CI/CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Terraform Action to perform'
+        required: true
+        default: 'apply'
+        type: choice
+        options:
+          - apply
+          - destroy
+
+jobs:
+  terraform-orchestration:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+
+      - name: Terraform Init
+        run: terraform init
+        working-directory: ./terraform
+
+      - name: Execute Terraform Action
+        run: |
+          if [ "${{ github.event.inputs.action }}" == "apply" ]; then
+            echo "Deploying OpenFaaS Function..."
+            terraform apply -auto-approve
+          else
+            echo "Destroying OpenFaaS Function..."
+            terraform destroy -auto-approve
+          fi
+        working-directory: ./terraform
